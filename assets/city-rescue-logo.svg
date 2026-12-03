@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" role="img" aria-labelledby="title desc">
+<title id="title">City Rescue</title><desc id="desc">A rescue van in front of a city skyline.</desc>
+<defs><linearGradient id="sky" x1="0" x2="1"><stop stop-color="#146b78"/><stop offset="1" stop-color="#39a7a0"/></linearGradient></defs>
+<g transform="translate(18 18)">
+<rect x="0" y="0" width="174" height="174" rx="42" fill="#102b3d"/>
+<path d="M28 91h24V62h20v29h20V45h20v46h26v48H28z" fill="url(#sky)"/>
+<path d="M30 112h98v23H30z" fill="#f8f5ec"/>
+<path d="M39 87h61l19 18v30H37v-39a9 9 0 0 1 2-9z" fill="#f06a58"/>
+<path d="M100 92h13l14 14h-27z" fill="#f8f5ec"/>
+<circle cx="55" cy="137" r="10" fill="#102b3d"/><circle cx="111" cy="137" r="10" fill="#102b3d"/>
+<path d="M70 101h10v8h8v10h-8v8H70v-8h-8v-10h8z" fill="#fff"/>
+<path d="M27 153h121" stroke="#54c4b2" stroke-width="7" stroke-linecap="round"/>
+</g><text x="220" y="104" font-family="Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="1" fill="#102b3d">CITY</text>
+<text x="220" y="164" font-family="Arial,sans-serif" font-size="56" font-weight="800" letter-spacing="1" fill="#146b78">RESCUE</text>
+<path d="M533 36h146" stroke="#f06a58" stroke-width="9" stroke-linecap="round"/>
+<path d="M533 183h146" stroke="#54c4b2" stroke-width="9" stroke-linecap="round"/>
+</svg>
