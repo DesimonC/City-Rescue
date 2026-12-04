@@ -19,4 +19,4 @@ All editions use the approved 32-position outer / 16-position inner layout. Two 
 
 Board SVG and PNG exports are in assets/boards. Run `node tests/game.test.cjs` for the game logic checks. Browser interaction testing remains necessary before release.
 
-Cash is displayed in pounds at £100 per credit; each crew starts with £300.
+UK cities use pounds (£); Paris, Amsterdam and Dublin use euros (€). One credit equals 100 in the selected currency, with starting cash of £300 or €300. All prices and rewards above use the selected city’s currency.

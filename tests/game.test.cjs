@@ -35,3 +35,11 @@ for(const city of run('Object.keys(CITIES)')){
  assert.ok(run('gameOver'),'Computer game finishes in '+city);assert.equal(timers.size,0);
 }
 console.log('PASS: complete computer-v-computer games finish in all seven cities.');
+for(const name of run('Object.keys(CITIES)')){
+ run(`$('gameMode').value='human';$('cityChoice').value=${JSON.stringify(name)};startGame()`);
+ const symbol=['Paris','Amsterdam','Dublin'].includes(name)?'€':'£';
+ assert.equal(run("$('creditCount').textContent"),symbol+'300');
+ run("players[0].zone='O';players[0].position=5;land(players[0]);render()");
+ assert.ok(run('logs[0]').includes(symbol+'200'));assert.equal(run("$('creditCount').textContent"),symbol+'100');
+}
+console.log('PASS: city currencies and tax displays.');
