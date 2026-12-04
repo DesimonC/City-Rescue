@@ -26,7 +26,7 @@ const events={
 };
 const incidentsAt={O6:0,O11:1,O16:2,O24:3,I4:4,I13:5};
 const outerNames=["Rescue Base · Assignment","Riverside","City Shop","East Streets","City Spin","Pay Tax","Old Town Gate","Market Lane","Assignment","High Street","Taxi Rank","East Quarter","City Spin","Civic Road","Pay Tax","Park Search","Parkside","Assignment","South Bank","City Shop","Vehicle Garage","City Spin","Pay Tax","West End","Power Outage","Assignment","Harbour Road","Taxi Rank","Station Road","City Spin","Pay Tax","North Streets","Dispatch Row","Riverside Approach"];
-const innerNames=["Inner Street Gate","Riverside Lane","Civic Square","Market Road","Market Street Call","Old Town Lane","Civic Way","South Bank Subway","Market Road","Taxi Rank","East Streets","Central Lane","Riverside Walk","South Bank Search","South Bank Street","Assignment Lane","Old Town Passage Approach","Depot Road"];
+const innerNames=["Inner Street Gate","Riverside Lane","Civic Square","Market Road","Market Street Call","Old Town Lane","Civic Way","South Bank Subway","Market Road","Riverside Way","East Streets","Central Lane","Riverside Walk","South Bank Search","South Bank Street","Assignment Lane","Old Town Passage Approach","Depot Road"];
 const colors=["#f06a58","#287cbd","#6b9b42","#9b63b5"];
 let players=[],current=0,rolled=false,dieValue=null,logs=[],gameOver=false;
 const $=id=>document.getElementById(id);
