@@ -4,3 +4,9 @@
 .board{max-width:min(100%,620px)}
 @media(max-width:650px){.board{width:min(100%,82vw);max-width:82vw}.board-panel{padding:10px}}
 @media(max-width:650px) and (orientation:landscape){.board{width:min(100%,58vh);max-width:58vh}}
+
+.case-markers{position:absolute;left:3px;top:3px;z-index:2;font-size:clamp(7px,1vw,11px);line-height:1;background:#fffefa;border-radius:10px;padding:2px 3px;box-shadow:0 1px 3px #102b3d33}
+.spin-wheel{width:84px;height:84px;margin:10px auto 14px;border:5px solid #fff;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#247cb8 0 25%,#ef6658 25% 50%,#247cb8 50% 75%,#ef6658 75%);color:white;font-weight:900;font-size:14px;box-shadow:0 0 0 2px #102b3d,0 4px 12px #102b3d33}
+.spin-wheel.is-spinning{animation:citySpin 1.5s cubic-bezier(.12,.72,.13,1) both}
+@keyframes citySpin{from{transform:rotate(0)}to{transform:rotate(1800deg)}}
+#missionBox #spinButton{display:block;width:100%;background:var(--teal);color:white}
