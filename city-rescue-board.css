@@ -1,0 +1,17 @@
+.board{grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(9,minmax(48px,1fr));gap:4px;aspect-ratio:10/9;background:#d9e9df;padding:8px;position:relative}
+.board .tile{padding:4px;min-width:0;min-height:0;border-radius:8px;background:#fffefa;border-color:#d4e1d9}
+.board .tile .number{font-size:8px}
+.board .tile .tile-icon{font-size:15px;line-height:1}
+.board .tile .tile-name{font-size:clamp(6px,.72vw,9px);line-height:1.05;overflow-wrap:anywhere}
+.board .tile.assignment-tile{background:#e9f1ff;border-color:#cbd8f2}
+.board .tile.supply-tile{background:#e6f5ee;border-color:#b9dfcf}
+.board .tile.spin-tile{background:#f4eaff;border-color:#ddc5ee}
+.board .tile.tax-tile{background:#fff0dc;border-color:#f0d1a2}
+.board .tile.taxi-tile{background:#fff7dc;border-color:#eadb9c}
+.board .tile.garage-tile{background:#e2f4f0;border-color:#b6dfd5}
+.board .tile.incident-tile{background:#fff0eb;border-color:#f4c8bb}
+.board .tile.base-tile{background:#102b3d;color:white;border-color:#102b3d}
+.board .tile.base-tile .number{color:#b9d6d5}
+.city-block{grid-row:auto;grid-column:auto;display:grid;place-items:center;min-width:0;min-height:0;text-align:center;padding:3px;color:#81968c;font-size:clamp(5px,.62vw,8px);font-weight:800;letter-spacing:.04em;line-height:1.1;background:#e7f0e9;border:1px dashed #cbd9d0;border-radius:7px;overflow-wrap:anywhere}
+@media(max-width:1000px){.board{grid-template-rows:repeat(9,minmax(54px,1fr))}}
+@media(max-width:650px){.board{grid-template-rows:repeat(9,minmax(34px,1fr));gap:2px;padding:4px}.board .tile{padding:2px;border-radius:5px}.board .tile .tile-icon{font-size:11px}.board .tile .number{font-size:6px}.board .tile .tile-name{font-size:6px}.city-block{font-size:5px;padding:1px}.tokens{right:1px;top:1px;max-width:22px}.token{width:8px;height:8px}}
