@@ -12,3 +12,5 @@
 #missionBox #spinButton{display:block;width:100%;background:var(--teal);color:white}
 
 .spin-wheel:before{content:'';position:absolute;top:-12px;left:calc(50% - 7px);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #102b3d;filter:drop-shadow(0 1px 1px #fff)}
+
+.shop-group-label{flex:0 0 100%;font:700 12px 'Space Grotesk',sans-serif;color:var(--navy);padding-top:6px;border-top:1px solid var(--line)}
