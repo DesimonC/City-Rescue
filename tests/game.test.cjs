@@ -1,0 +1,20 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const elements=new Map();class Element{constructor(){this.children=[];this.value='';this.style={};this.classList={add(){},remove(){},toggle(){}}}set id(v){this._id=v;elements.set(v,this)}get id(){return this._id}append(...x){this.children.push(...x);if(!this.value&&x[0]?.value)this.value=x[0].value}replaceChildren(...x){this.children=x}setAttribute(){}addEventListener(){}}
+const document={getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id)},createElement(){return new Element()}};document.getElementById('playerCount').value='2';const ctx=vm.createContext({document,console,confirm:()=>true});vm.runInContext(fs.readFileSync('cities.js','utf8')+fs.readFileSync('city-rescue-board.js','utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('Object.keys(CITIES).length'),7);
+for(const city of run('Object.keys(CITIES)')){
+ run(`$('cityChoice').value=${JSON.stringify(city)};startGame()`);
+ assert.equal(run('city'),city);assert.equal(run('places().length'),21);assert.equal(run('new Set(places().map(x=>x.name)).size'),21);assert.equal(run('players[0].zone'), 'I');assert.equal(run('players[0].position'),10);assert.equal(run("$('board').children.length"),47);assert.equal(run("$('board').children.at(-1).children[0].textContent"),city);
+ assert.equal(run('CITIES[city].outer.length'),32);assert.equal(run('CITIES[city].inner.length'),16);assert.equal(run('CITIES[city].outer[28]'),run('CITIES[city].inner[14]'));
+}
+run("players[0].zone='O';players[0].position=28;rolled=true;takeConnector()");assert.equal(run('keyFor(players[0])'),'I14');run('takeConnector()');assert.equal(run('keyFor(players[0])'),'I14');
+run("players[0].zone='O';players[0].position=10;travelUsed=false;taxiRide('I6')");assert.equal(run('keyFor(players[0])'),'I6');
+run("players[0].zone='I';players[0].position=3;land(players[0])");assert.equal(run('keyFor(players[0])'),'I0');assert.ok(run('players[0].assignment'));
+run("players[0].position=11;players[0].credits=3;land(players[0])");assert.equal(run('players[0].credits'),6);
+run("players[0].position=12;land(players[0])");assert.equal(run('players[0].credits'),4);
+run("players[0].zone='O';players[0].position=1;attempted=false;Math.random=()=>0;handleIncident()");assert.equal(run('attempted'),true);run('Math.random=()=>0.99;handleIncident()');assert.equal(run('players[0].handled.length'),0);
+run('attempted=false;handleIncident()');assert.equal(run('players[0].handled.length'),1);
+run("players[0].zone='I';players[0].position=10;land(players[0])");assert.equal(run('gameOver'),false);
+run("players[0].handled=['O1','O3','O6'];land(players[0])");assert.equal(run('gameOver'),true);
+run("$('cityChoice').value='Liverpool';startGame()");assert.equal(run('players[0].handled.length'),0);assert.equal(run('gameOver'),false);
+console.log('PASS: seven city boards, 21 locations each, titles, new-game reset, connectors, taxis, Go Back, assignments, cash, tax, one-attempt limit and Finish.');

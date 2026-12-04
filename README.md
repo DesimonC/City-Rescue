@@ -1,17 +1,20 @@
 # City Rescue
 
-A new, separate board-game prototype inspired by the movement and objective-solving foundations of Space Station V3, with an original city-emergency theme.
+Seven city editions of the local pass-and-play rescue game: Liverpool, Bristol, London, Glasgow, Paris, Amsterdam and Dublin.
 
-## Play
+Open index.html, choose a city and 2–4 crews, then start the shift. The city determines all 21 call locations, connector names and board title. New game returns to city selection; starting resets all progress.
 
-Open [index.html](index.html) in a modern browser. Choose 2–4 players for local pass-and-play.
+## Rules
+- Start at Finish on the inner track. Roll a die, plus vehicle boost, to move clockwise.
+- Resolve calls at three distinct city locations, then land on Finish to win.
+- A call needs 4 or more on the die plus vehicle skill (1 with the +2 vehicle). One attempt per visit; success earns 2 credits.
+- Assignment spaces give a target location; resolving its call adds 2 bonus credits.
+- Supply stores sell +1 movement for 2 credits or +2 for 4 credits.
+- Tax costs 2 credits (minimum balance zero); Bonus Cash grants 3.
+- Go Back moves back 3 spaces and applies the destination action.
+- City Spin randomly gives +2 credits, -1 credit, +3 credits, or moves ahead 3 spaces and applies the destination action.
+- At either shared connector choose whether to switch tracks. Taxi Ride offers either connector on either track. Only one transport choice per turn.
 
-## Prototype rules
+All editions use the approved 32-position outer / 16-position inner layout. Two shared connectors mean 46 distinct board spaces. This is a local prototype with no accounts, online multiplayer or database.
 
-- Move around the 20-stop city loop by rolling a six-sided die.
-- Passing Rescue Base earns 2 credits; supply and dispatch stops can earn credits.
-- Visit emergency call locations and roll to handle each call. Team upgrades can improve checks.
-- Buy a +1 or +2 movement upgrade at the Vehicle Garage.
-- Handle three different calls, then return to Rescue Base to complete the shift.
-
-This is an early, local-only prototype. It does not use accounts, online multiplayer, or a database yet.
+Board SVG and PNG exports are in assets/boards. Run `node tests/game.test.cjs` for the game logic checks. Browser interaction testing remains necessary before release.

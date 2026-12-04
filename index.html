@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102b3d">
 <meta name="description" content="City Rescue is a turn-based board game prototype about getting across town and helping where you are needed.">
-<title>City Rescue — Board Game Prototype</title>
+<title>City Rescue — Choose your city</title>
 <link rel="icon" href="assets/city-rescue-logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="city-rescue-board.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="city-rescue-board.css">
+<script src="cities.js" defer></script>
 <script src="city-rescue-board.js" defer></script>
 </head>
 <body>
@@ -17,19 +19,20 @@
 <div class="hero-copy"><p class="eyebrow">A CITY-WIDE TEAM CHALLENGE</p><h1>Help is on the way.</h1><p>Move through the city, reach emergency calls, and get everyone safely back to base. Plan your route, improve your vehicle, and be ready when the next call comes in.</p></div>
 <div class="setup-card">
 <h2>Build your rescue team</h2>
+<label for="cityChoice">Choose your city</label><select id="cityChoice"></select><img id="cityPreview" class="city-preview" alt="Selected city board">
 <label for="playerCount">Players</label>
 <select id="playerCount"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select>
 <div id="nameFields" class="name-fields"></div>
-<button id="startGame" class="primary full">Start the shift <span aria-hidden="true">→</span></button>
+<button id="startGame" class="primary full">Start the shift</button>
 <p class="fine-print">Pass-and-play on one device. No account needed.</p>
 </div>
 </section>
 <section id="game" class="screen game-screen hidden">
-<div class="game-heading"><div><p class="eyebrow">CITY RESCUE • BOARD GAME</p><h1>On the move</h1></div><button id="newGame" class="quiet">New game</button></div>
+<div class="game-heading"><div><p class="eyebrow">CITY RESCUE • BOARD GAME</p><h1 id="gameTitle">City Rescue</h1></div><button id="newGame" class="quiet">New game</button></div>
 <div class="game-layout">
 <section class="board-panel" aria-label="City map">
-<div class="board-top"><div><strong>Riverside City</strong><small>34 outer stops + 18 inner streets</small></div><span class="shift-badge">SHIFT IN PROGRESS</span></div>
-<div id="board" class="board"></div>
+<div class="board-top"><div><strong id="boardCity">City Rescue</strong><small>21 places · Two connected tracks</small></div><span class="shift-badge">SHIFT IN PROGRESS</span></div>
+<div class="board-scroll"><div id="board" class="board"></div></div><p class="fine-print">On small screens, swipe across the board to see every space.</p>
 <div class="map-legend"><span>🗂️ Assignments</span><span>🧰 Supplies</span><span>🎡 Spin</span><span>💷 Tax</span><span>🚕 Taxi</span><span>🚑 Rescue calls</span></div>
 </section>
 <aside class="side-panel">
@@ -39,7 +42,7 @@
 <div class="log-card"><h3>Dispatch log</h3><ul id="log"></ul></div>
 </aside>
 </div>
-<div class="rules-note"><strong>How to win:</strong> Handle three different emergency calls, then return to Rescue Base. The garage sells a +1 or +2 movement upgrade for future turns.</div>
+<div class="rules-note"><strong>How to win:</strong> Handle three different emergency calls, then return to Finish. Both supply stores sell a +1 or +2 movement upgrade for future turns.</div>
 </section>
 <section id="winner" class="winner-screen hidden" aria-live="polite"><div class="winner-card"><img src="assets/city-rescue-logo.svg" alt=""><p class="eyebrow">SHIFT COMPLETE</p><h1 id="winnerTitle">Great work, team!</h1><p id="winnerText"></p><button id="playAgain" class="primary">Play again</button></div></section>
 </main>
