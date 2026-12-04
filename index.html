@@ -7,8 +7,8 @@
 <meta name="description" content="City Rescue is a turn-based board game prototype about getting across town and helping where you are needed.">
 <title>City Rescue — Board Game Prototype</title>
 <link rel="icon" href="assets/city-rescue-logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
-<script src="game.js" defer></script>
+<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="city-rescue-board.css">
+<script src="city-rescue-board.js" defer></script>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#" aria-label="City Rescue home"><img src="assets/city-rescue-logo.svg" alt="City Rescue"></a><span class="prototype-tag">PLAYABLE PROTOTYPE</span></header>
@@ -28,9 +28,9 @@
 <div class="game-heading"><div><p class="eyebrow">CITY RESCUE • BOARD GAME</p><h1>On the move</h1></div><button id="newGame" class="quiet">New game</button></div>
 <div class="game-layout">
 <section class="board-panel" aria-label="City map">
-<div class="board-top"><div><strong>Riverside City</strong><small>20 stops • inside and outside streets</small></div><span class="shift-badge">SHIFT IN PROGRESS</span></div>
+<div class="board-top"><div><strong>Riverside City</strong><small>34 outer stops + 18 inner streets</small></div><span class="shift-badge">SHIFT IN PROGRESS</span></div>
 <div id="board" class="board"></div>
-<div class="map-legend"><span><i class="legend-dot incident"></i>Emergency call</span><span><i class="legend-dot garage"></i>Vehicle garage</span><span><i class="legend-dot base"></i>Rescue base</span></div>
+<div class="map-legend"><span>🗂️ Assignments</span><span>🧰 Supplies</span><span>🎡 Spin</span><span>💷 Tax</span><span>🚕 Taxi</span><span>🚑 Rescue calls</span></div>
 </section>
 <aside class="side-panel">
 <div class="turn-card"><div class="turn-label">CURRENT RESCUE CREW</div><h2 id="currentName">—</h2><div class="turn-stats"><span><b id="solvedCount">0</b><small>calls handled</small></span><span><b id="creditCount">0</b><small>credits</small></span><span><b id="boostCount">+0</b><small>vehicle boost</small></span></div></div>
