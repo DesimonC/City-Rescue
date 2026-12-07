@@ -168,7 +168,7 @@ function loseSpinUpgrade(p){
 function ownedUpgrades(p){
  return [...p.transportUpgrades.map(id=>({...TRANSPORT_UPGRADES.find(x=>x.id===id),category:'transport'})),...p.equipmentUpgrades.map(id=>({...EQUIPMENT_UPGRADES.find(x=>x.id===id),category:'equipment'})),...(p.brakePads?[{id:'brake-pads',name:'Brake Pads',price:30,category:'brakes'}]:[])];
 }
-function resaleValue(item){return Math.round(item.price*100*2/3/20)*20/100;}
+function resaleValue(item){return Math.ceil(item.price*2/3);}
 function removeOwnedUpgrade(p,item){
  if(item.category==='transport'){p.transportUpgrades=p.transportUpgrades.filter(id=>id!==item.id);p.boost=p.transportUpgrades.length;}
  else if(item.category==='equipment'){p.equipmentUpgrades=p.equipmentUpgrades.filter(id=>id!==item.id);p.weapon=Math.max(0,...p.equipmentUpgrades.map(id=>EQUIPMENT_UPGRADES.find(x=>x.id===id).level));}
