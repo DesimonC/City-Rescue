@@ -1,0 +1,18 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const elements=new Map();class Element{constructor(){this.children=[];this.value='';this.style={setProperty(){}};this.classList={add(){},remove(){},toggle(){}}}set id(v){this._id=v;elements.set(v,this)}get id(){return this._id}append(...x){this.children.push(...x);if(!this.value&&x[0]?.value)this.value=x[0].value}replaceChildren(...x){this.children=x}showModal(){this.open=true}close(){this.open=false}setAttribute(){}addEventListener(){}}
+const document={getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id)},createElement(){return new Element()}};document.getElementById('playerCount').value='2';const timers=new Map();let timerId=0;const ctx=vm.createContext({document,console,confirm:()=>true,setTimeout:fn=>{timers.set(++timerId,fn);return timerId},clearTimeout:id=>timers.delete(id)});vm.runInContext(fs.readFileSync('cities.js','utf8')+fs.readFileSync('city-rescue-board.js','utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
+
+run("$('cityChoice').value='Liverpool';startGame();players[0].zone='O';players[0].position=12;rolled=true;render()");
+assert.equal(run("$('squareDialog').open"),true);
+run('takeConnector()');assert.equal(run('keyFor(players[0])'),'I6');assert.equal(run("$('squareDialog').open"),false);
+run('travelUsed=false;render();stayOnTrack()');assert.equal(run('keyFor(players[0])'),'I6');assert.equal(run("$('squareDialog').open"),false);
+run("players[0].zone='O';players[0].position=4;land(players[0]);render();spinWheel();spinWheel();endTurn()");
+assert.equal(run('current'),0);assert.equal(run('spinning'),true);assert.equal(timers.size,1);
+const cb=timers.values().next().value;timers.clear();cb();
+assert.equal(run('spinning'),false);assert.ok(run('spinResult'));assert.equal(run("$('squareDialog').open"),true);
+run('spinResult=null;render()');assert.equal(run("$('squareDialog').open"),false);run('endTurn()');assert.equal(run('current'),1);
+run("$('gameMode').value='watch';startGame();players[0].zone='O';players[0].position=4;rolled=true;land(players[0]);render();computerStep()");
+const spinCb=timers.get(run('spinTimer'));timers.delete(run('spinTimer'));spinCb();
+run('computerStep();computerStep()');assert.equal(run('current'),1);assert.equal(run("$('squareDialog').open"),false);
+run("players[1].zone='O';players[1].position=12;rolled=true;render();showSetup()");assert.equal(run("$('squareDialog').open"),false);
+console.log('PASS: corridor travel/stay, spin/result modal, duplicate-spin guard, turn blocking, computer continuation and reset cleanup');
