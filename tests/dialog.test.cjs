@@ -22,3 +22,15 @@ for(const name of ['Liverpool','Paris']){
 }
 for(let slot=0;slot<5;slot++)assert.equal((2160+360-(slot*72+36)+slot*72+36)%360,0,'Selected sector centre meets fixed top pointer');
 console.log('PASS: wheel amounts in both currencies and all five pointer alignments');
+run("$('gameMode').value='computer';updateMode();$('cityChoice').value='Liverpool';startGame()");
+assert.equal(run('players.length'),2);assert.equal(run('players[0].computer'),false);assert.equal(run('players[1].computer'),true);
+assert.equal(run("$('rollButton').disabled"),false);assert.equal(timers.size,0);
+run("players[0].zone='O';players[0].position=0;rolled=true;land(players[0]);render()");
+assert.equal(run("$('squareDialog').open"),true);
+assert.equal(run("$('squareDialogBody').children[1].className"),'assignment-blue');
+assert.equal(run("$('squareDialogBody').children[2].className"),'assignment-red');
+run("pickAssignment('red')");assert.equal(run("$('squareDialog').open"),false);
+run('endTurn()');assert.equal(run('current'),1);assert.equal(timers.size,1);assert.equal(run("$('rollButton').disabled"),true);
+run("players[1].zone='O';players[1].position=0;rolled=true;land(players[1]);render();computerStep()");assert.equal(run('pendingAssignment'),false);assert.equal(run("$('squareDialog').open"),false);
+run('computerStep()');assert.equal(run('current'),0);assert.equal(timers.size,0);assert.equal(run("$('rollButton').disabled"),false);
+console.log('PASS: assignment dialog colours and player-v-computer turn handover');

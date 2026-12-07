@@ -54,3 +54,6 @@
 .spin-sector-label{position:absolute;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;color:white;text-shadow:0 1px 2px #102b3d;font-family:Arial,sans-serif;line-height:1.1}
 .spin-sector-label small{font-size:10px;font-weight:700}
 .spin-sector-label strong{font-size:clamp(12px,4vw,19px);white-space:nowrap}
+
+#squareDialogBody button.assignment-blue{background:#17669b;color:white}
+#squareDialogBody button.assignment-red{background:#b83232;color:white}
