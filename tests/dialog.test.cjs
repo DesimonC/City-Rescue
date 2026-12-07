@@ -18,10 +18,10 @@ run("players[1].zone='O';players[1].position=12;rolled=true;render();showSetup()
 console.log('PASS: corridor travel/stay, spin/result modal, duplicate-spin guard, turn blocking, computer continuation and reset cleanup');
 for(const name of ['Liverpool','Paris']){
  run(`city='${name}'`);const symbol=name==='Paris'?'€':'£';
- assert.equal(run("createSpinWheel().children[0].children.map(x=>x.children[1].textContent).join(',')"),[200,300,500,800,300].map(n=>symbol+n).join(','));
+ assert.equal(run("createSpinWheel().children[0].children.map(x=>x.children[1].textContent).join(',')"),[... [200,300,500,800,300].map(n=>symbol+n),'UPGRADE'].join(','));
 }
-for(let slot=0;slot<5;slot++)assert.equal((2160+360-(slot*72+36)+slot*72+36)%360,0,'Selected sector centre meets fixed top pointer');
-console.log('PASS: wheel amounts in both currencies and all five pointer alignments');
+for(let slot=0;slot<6;slot++)assert.equal((2160+360-(slot*60+30)+slot*60+30)%360,0,'Selected sector centre meets fixed top pointer');
+console.log('PASS: wheel amounts in both currencies and all six pointer alignments');
 run("$('gameMode').value='computer';updateMode();$('cityChoice').value='Liverpool';startGame()");
 assert.equal(run('players.length'),2);assert.equal(run('players[0].computer'),false);assert.equal(run('players[1].computer'),true);
 assert.equal(run("$('rollButton').disabled"),false);assert.equal(timers.size,0);

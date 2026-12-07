@@ -57,3 +57,17 @@
 
 #squareDialogBody button.assignment-blue{background:#17669b;color:white}
 #squareDialogBody button.assignment-red{background:#b83232;color:white}
+
+.winner-card:has(#gameAnalysis){max-width:820px;width:100%}
+#gameAnalysis{text-align:left;margin:24px 0}
+#gameAnalysis>p{font-size:13px;line-height:1.5;color:var(--muted)}
+.analysis-player{border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;background:white}
+.analysis-player h3{margin:0 0 12px}
+.analysis-totals{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px}
+.analysis-totals dd{margin:0;font-weight:700}
+.analysis-player details{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.analysis-player summary{cursor:pointer;font-weight:700}
+.analysis-player li{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+
+#squareDialog .spin-wheel{background:conic-gradient(#247cb8 0 60deg,#3998d0 60deg 120deg,#155a8a 120deg 180deg,#ef6658 180deg 240deg,#64748b 240deg 300deg,#72449b 300deg 360deg)}
+.spin-sector-label strong{font-size:clamp(10px,3.4vw,16px)}
