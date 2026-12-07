@@ -14,3 +14,11 @@
 .spin-wheel:before{content:'';position:absolute;top:-12px;left:calc(50% - 7px);border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #102b3d;filter:drop-shadow(0 1px 1px #fff)}
 
 .shop-group-label{flex:0 0 100%;font:700 12px 'Space Grotesk',sans-serif;color:var(--navy);padding-top:6px;border-top:1px solid var(--line)}
+
+/* Cases are lettered badges; numbered circles are player pieces. */
+.board .case-markers{display:flex;gap:2px;top:auto;bottom:2px;left:2px;padding:0;background:none;box-shadow:none}
+.case-badge{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:2px;color:white;font:bold 9px Arial,sans-serif}
+.case-blue{background:#17669b}.case-red{background:#b83232}
+.board .token{display:inline-grid;place-items:center;font:bold 10px Arial,sans-serif;font-style:normal;color:white;width:18px;height:18px;border:1px solid white;flex-shrink:0}
+@media(max-width:650px){.board .token{width:12px;height:12px;font-size:8px}.case-badge{width:9px;height:9px;font-size:7px}}
+
