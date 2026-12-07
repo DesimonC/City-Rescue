@@ -22,3 +22,17 @@
 .board .token{display:inline-grid;place-items:center;font:bold 10px Arial,sans-serif;font-style:normal;color:white;width:18px;height:18px;border:1px solid white;flex-shrink:0}
 @media(max-width:650px){.board .token{width:12px;height:12px;font-size:8px}.case-badge{width:9px;height:9px;font-size:7px}}
 
+
+#roster{display:grid;gap:12px}
+.player-card{min-width:0;border:1px solid #cddbd6;border-radius:12px;padding:12px;background:white}
+.player-card.is-current{border:2px solid var(--teal);padding:11px;box-shadow:0 0 0 2px #146b7815}
+.player-card-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.player-card-heading strong{flex:1;overflow-wrap:anywhere;font-size:15px}
+.player-card-piece{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:white;font-size:13px;font-weight:800;flex-shrink:0}
+.player-turn{font-size:10px;font-weight:800;color:var(--teal);background:#e5f5f0;padding:4px 6px;border-radius:6px}
+.player-card-stats,.player-bonus-assignment{font-size:12px;line-height:1.5;margin:9px 0}
+.player-cases{border-left:3px solid;padding:8px 10px;border-radius:6px;margin-top:8px;font-size:12px}
+.player-cases-blue{color:#155681;background:#edf6ff;border-color:#17669b}
+.player-cases-red{color:#922828;background:#fff0ee;border-color:#b83232}
+.player-cases ul{margin:5px 0 0;padding-left:16px;line-height:1.6;overflow-wrap:anywhere}
+.player-bonus-assignment{margin-bottom:0}
