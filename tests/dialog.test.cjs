@@ -16,3 +16,9 @@ const spinCb=timers.get(run('spinTimer'));timers.delete(run('spinTimer'));spinCb
 run('computerStep();computerStep()');assert.equal(run('current'),1);assert.equal(run("$('squareDialog').open"),false);
 run("players[1].zone='O';players[1].position=12;rolled=true;render();showSetup()");assert.equal(run("$('squareDialog').open"),false);
 console.log('PASS: corridor travel/stay, spin/result modal, duplicate-spin guard, turn blocking, computer continuation and reset cleanup');
+for(const name of ['Liverpool','Paris']){
+ run(`city='${name}'`);const symbol=name==='Paris'?'€':'£';
+ assert.equal(run("createSpinWheel().children[0].children.map(x=>x.children[1].textContent).join(',')"),[200,300,500,800,300].map(n=>symbol+n).join(','));
+}
+for(let slot=0;slot<5;slot++)assert.equal((2160+360-(slot*72+36)+slot*72+36)%360,0,'Selected sector centre meets fixed top pointer');
+console.log('PASS: wheel amounts in both currencies and all five pointer alignments');

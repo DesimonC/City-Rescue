@@ -45,3 +45,12 @@
 #squareDialogBody button+button{background:#e8efec;color:var(--navy)}
 #squareDialog .spin-wheel{width:150px;height:150px;margin:24px auto;font-size:22px}
 .spin-result{font-weight:700;text-align:center}
+
+/* The pointer stays still while the labelled sectors rotate beneath it. */
+.spin-wheel-frame{position:relative;width:min(280px,100%);margin:28px auto 20px;aspect-ratio:1}
+.spin-wheel-frame::after{content:'';position:absolute;z-index:2;top:-9px;left:calc(50% - 10px);border-left:10px solid transparent;border-right:10px solid transparent;border-top:24px solid var(--navy);filter:drop-shadow(0 1px 1px white)}
+#squareDialog .spin-wheel{width:100%;height:100%;margin:0;display:block}
+#squareDialog .spin-wheel::before{content:none}
+.spin-sector-label{position:absolute;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;color:white;text-shadow:0 1px 2px #102b3d;font-family:Arial,sans-serif;line-height:1.1}
+.spin-sector-label small{font-size:10px;font-weight:700}
+.spin-sector-label strong{font-size:clamp(12px,4vw,19px);white-space:nowrap}
