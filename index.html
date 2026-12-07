@@ -19,12 +19,12 @@
 <div class="hero-copy"><p class="eyebrow">A CITY-WIDE TEAM CHALLENGE</p><h1>Help is on the way.</h1><p>Move through the city, reach emergency calls, and get everyone safely back to base. Plan your route, improve your vehicle, and be ready when the next call comes in.</p></div>
 <div class="setup-card">
 <h2>Build your rescue team</h2>
-<label for="cityChoice">Choose your city</label><select id="cityChoice"></select><img id="cityPreview" class="city-preview" alt="Selected city board">
+<label for="cityChoice">Choose your city</label><select id="cityChoice"><option value="" selected>Choose a city…</option></select><img id="cityPreview" class="city-preview" src="assets/boards/blank.svg" alt="City Rescue board with blank place names">
 <label for="gameMode">Game mode</label><select id="gameMode"><option value="human">Play with people</option><option value="watch">Watch two computers play</option></select>
 <label for="playerCount">Players</label>
 <select id="playerCount"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select>
 <div id="nameFields" class="name-fields"></div>
-<button id="startGame" class="primary full">Start the shift</button>
+<button id="startGame" class="primary full" disabled>Start the shift</button>
 <p class="fine-print">Pass-and-play on one device. No account needed.</p>
 </div>
 </section>
