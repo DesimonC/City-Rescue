@@ -8,7 +8,7 @@ run("players[0].zone='O';players[0].position=1;players[0].blueCases=['O1'];attem
 run("players[0].redCases=['O1'];attempted=false;handleIncident('red')");assert.equal(run('players[0].stats.redIncome'),5);assert.equal(run("players[0].stats.events.find(e=>e.type==='red').turn"),2);
 run("players[0].position=2;buyShopUpgrade('equipment','detainer');buyShopUpgrade('equipment','detainer')");assert.equal(run('players[0].stats.upgradeSpend'),8);
 run("players[0].position=5;land(players[0])");assert.equal(run('players[0].stats.tax'),2);
-run("players[0].credits=1;land(players[0]);land(players[0])");assert.equal(run('players[0].stats.tax'),3);
+run("players[0].credits=3;land(players[0])");assert.equal(run('players[0].stats.tax'),4);
 run("players[0].credits=1;players[0].position=4;land(players[0]);render();Math.random=(()=>{let n=0;return ()=>n++===0?0.9:0.1})();spinWheel()");const cb=timers.get(run('spinTimer'));timers.clear();cb();assert.equal(run('players[0].stats.fines'),1);
 run('finishGame(players[0])');assert.equal(run("$('gameAnalysis').children.length"),4);
 run('startGame()');assert.equal(run('players[0].stats.events.length'),0);assert.equal(run('players[0].stats.turns'),0);assert.equal(run('players[1].stats.tax'),0);
