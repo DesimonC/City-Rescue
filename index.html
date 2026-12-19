@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="city-rescue-board.css">
 <script src="cities.js" defer></script>
-<script src="city-rescue-board.js" defer></script>
+<script src="city-rescue-board.js?v=numbered-cases" defer></script>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#" aria-label="City Rescue home"><img src="assets/city-rescue-logo.svg" alt="City Rescue"></a><span class="prototype-tag">PLAYABLE PROTOTYPE</span></header>
@@ -43,7 +43,7 @@
 <div class="log-card"><h3>Dispatch log</h3><ul id="log"></ul></div>
 </aside>
 </div>
-<div class="rules-note"><strong>How to win:</strong> Solve three red cases, then return to Finish to win. Start with three blue assignments and £1,000 (€1,000 in European cities). On Assignments squares, choose a blue or red assignment. Blue cases earn money for better equipment; red cases count towards winning. Weapons improve red case skill and spin odds; the wheel can pay blue or red winnings, charge a loss, or remove one owned upgrade. Use either connector to move between the inner and outer tracks in both directions, once per turn. If cash cannot cover tax, sell upgrades for two-thirds of their purchase price (rounded up to the nearest £100 or €100). If you still cannot pay, pay your remaining cash and leave the game.</div>
+<div class="rules-note"><strong>How to win:</strong> Solve three red cases, then return to Finish to win. Start with three blue assignments and £1,000 (€1,000 in European cities). On Assignments squares, choose a blue or red assignment. Blue cases earn money for better equipment; red cases count towards winning. Red cases use a 1–10 spinner: weapon ratings 4, 6 and 9 (zero, one and two upgrades) win only when the spun number is lower. A successful 1 earns £800 (€800), other wins earn £500 (€500), 10 fines £300 (€300), and other failures carry no fine. Equipment also improves City Spin odds; the wheel can pay blue or red winnings, charge a loss, or remove one owned upgrade. Use either connector to move between the inner and outer tracks in both directions, once per turn. If cash cannot cover tax or a red-case fine, sell upgrades for two-thirds of their purchase price (rounded up to the nearest £100 or €100). If you still cannot pay, pay your remaining cash and leave the game.</div>
 </section>
 <section id="winner" class="winner-screen hidden" aria-live="polite"><div class="winner-card"><img src="assets/city-rescue-logo.svg" alt=""><p class="eyebrow">SHIFT COMPLETE</p><h1 id="winnerTitle">Great work, team!</h1><p id="winnerText"></p><div id="gameAnalysis"></div><button id="playAgain" class="primary">Play again</button></div></section>
 </main>
