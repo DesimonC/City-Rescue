@@ -3,19 +3,19 @@ const money = credits => (['Paris','Amsterdam','Dublin'].includes(city)?'€':'�
 const colors = ['#287cbd','#f06a58','#6b9b42','#9b63b5'];
 const TRANSPORT_UPGRADES = [
  {id:'onboard-pc',name:'On-board PC',price:8},
- {id:'auto-booster',name:'Auto Booster',price:8},
+ {id:'auto-booster',name:'Auto Booster',price:9},
  {id:'corner-control',name:'Corner Control',price:10},
  {id:'auto-booster-2',name:'Auto Booster II',price:12},
  {id:'anti-crash',name:'Anti-Crash',price:15},
  {id:'supercharger',name:'Supercharger',price:22}
 ];
 const EQUIPMENT_UPGRADES = [
- {id:'detainer',name:'Detainer · level 1',price:8,level:1},
- {id:'stunner',name:'Stunner · level 2',price:8,level:2},
- {id:'capturer',name:'Capturer · level 3',price:12,level:3},
- {id:'immobiliser',name:'Immobiliser · level 4',price:15,level:4},
- {id:'super-stop',name:'Super Stop · level 5',price:25,level:5},
- {id:'freeze-gun',name:'Freeze Gun · level 6',price:28,level:6}
+ {id:'detainer',name:'Detainer',price:8,level:1},
+ {id:'stunner',name:'Stunner',price:10,level:2},
+ {id:'capturer',name:'Capturer',price:12,level:3},
+ {id:'immobiliser',name:'Immobiliser',price:15,level:4},
+ {id:'super-stop',name:'Super Stop',price:25,level:5},
+ {id:'freeze-gun',name:'Freeze Gun',price:28,level:6}
 ];
 const specials = {
  O0:'assignment',O8:'assignment',O16:'assignment',O24:'assignment',
@@ -26,13 +26,19 @@ const junctions={O12:['I',6],I6:['O',12],O28:['I',14],I14:['O',28]};
 let players=[],current=0,rolled=false,attempted=false,travelUsed=false,gameOver=false,city='Liverpool',logs=[],dieValue=null;
 let watching=false, computerTimer=null, shiftActive=false, pendingSpin=false, spinning=false, pendingAssignment=false;
 let spinResult=null, spinTimer=null, spinAngle=0, pendingTax=false, pendingChargeAmount=2, caseSpinNumber=null;
-const weaponRating = p => [4,6,9][Math.min(p.equipmentUpgrades.length,2)];
-function redCaseOutcome(number,rating){return number===10?{value:-3,outcome:'fine'}:number<rating?{value:number===1?8:5,outcome:'win'}:{value:0,outcome:'lose'};}
+const RED_WHEEL = [1,6,3,8,5,2,7,4,9];
+const weaponRating = p => [3,5,6,7][Math.min(p.equipmentUpgrades.length,3)];
+const stockCapacity = id => ['onboard-pc','detainer'].includes(id)?4:1;
+function stockRemaining(category,id){
+ const count=players.filter(p=>category==='brakes'?p.brakePads:(category==='transport'?p.transportUpgrades:p.equipmentUpgrades).includes(id)).length;
+ return Math.max(0,stockCapacity(id)-count);
+}
+function redCaseOutcome(number,rating){return number===9?{value:-5,outcome:'fine'}:number<rating?{value:number===1?8:5,outcome:'win'}:{value:0,outcome:'lose'};}
 function cancelComputer(){clearTimeout(computerTimer);computerTimer=null;}
 function updateMode(){const mode=$('gameMode').value,watch=mode==='watch',computer=mode==='computer';$('playerCount').disabled=watch||computer;if(watch||computer)$('playerCount').value='2';buildNameFields();Array.from($('nameFields').children).forEach((input,i)=>{input.disabled=watch||(computer&&i===1);if(input.disabled)input.value='Computer '+(watch?i+1:1);});$('startGame').textContent=watch?'Watch the shift':'Start the shift';}
 function isComputerTurn(){return !!players[current]?.computer;}
 function scheduleComputer(){cancelComputer();if(isComputerTurn()&&shiftActive&&!gameOver)computerTimer=setTimeout(computerStep,1000);}
-function computerStep(){cancelComputer();if(!isComputerTurn()||!shiftActive||gameOver)return;const p=players[current];if(!rolled){rollMove();return;}const type=kind(p);if(pendingTax){const item=ownedUpgrades(p).sort((a,b)=>a.price-b.price)[0];if(item)sellForTax(item.category,item.id);return;}if(spinResult){spinResult=null;endTurn();return;}if(pendingAssignment){pickAssignment(p.redSolved+p.redCases.length<3?'red':'blue');return;}if(type==='spin'&&pendingSpin){spinWheel();return;}if(type==='place'&&!attempted&&caseTypesAt(p).length){const options=caseTypesAt(p);handleIncident(options.includes('red')?'red':'blue');return;}if(type==='shop'){for(const [category,items,owned,limit] of [['equipment',EQUIPMENT_UPGRADES,p.equipmentUpgrades,2],['transport',TRANSPORT_UPGRADES,p.transportUpgrades,3]]){const item=items.find(x=>!owned.includes(x.id)&&p.credits>=x.price);if(owned.length<limit&&item){buyShopUpgrade(category,item.id);return;}}}if(type==='taxi'&&!travelUsed){taxiRide(p.redSolved>=3?'I6':['O12','O28','I6','I14'][Math.floor(Math.random()*4)]);return;}if(type==='connector'&&!travelUsed&&((p.redSolved>=3&&p.zone==='O')||(p.redSolved<3&&Math.random()<0.5))){takeConnector();return;}endTurn();}
+function computerStep(){cancelComputer();if(!isComputerTurn()||!shiftActive||gameOver)return;const p=players[current];if(!rolled){rollMove();return;}const type=kind(p);if(pendingTax){const item=ownedUpgrades(p).sort((a,b)=>a.price-b.price)[0];if(item)sellForTax(item.category,item.id);return;}if(spinResult){spinResult=null;endTurn();return;}if(pendingAssignment){pickAssignment(p.redSolved+p.redCases.length<3?'red':'blue');return;}if(type==='spin'&&pendingSpin){spinWheel();return;}if(type==='place'&&!attempted&&caseTypesAt(p).length){const options=caseTypesAt(p);handleIncident(options.includes('red')?'red':'blue');return;}if(type==='shop'){for(const [category,items,owned,limit] of [['equipment',EQUIPMENT_UPGRADES,p.equipmentUpgrades,3],['transport',TRANSPORT_UPGRADES,p.transportUpgrades,3]]){const item=items.find(x=>!owned.includes(x.id)&&stockRemaining(category,x.id)>0&&p.credits>=x.price);if(owned.length<limit&&item){buyShopUpgrade(category,item.id);return;}}}if(type==='taxi'&&!travelUsed){taxiRide(p.redSolved>=3?'I6':['O12','O28','I6','I14'][Math.floor(Math.random()*4)]);return;}if(type==='connector'&&!travelUsed&&((p.redSolved>=3&&p.zone==='O')||(p.redSolved<3&&Math.random()<0.5))){takeConnector();return;}endTurn();}
 const keyFor=p=>p.zone+p.position;
 const tileName=p=>CITIES[city][p.zone==='O'?'outer':'inner'][p.position];
 const kind=p=>specials[keyFor(p)]||'place';
@@ -67,15 +73,15 @@ function handleIncident(color){
   if(dieValue>=3){list.splice(list.indexOf(key),1);p.blueSolved++;let reward=2;if(p.assignment===key){reward+=2;p.assignment=null;}p.credits+=reward;p.stats.blueIncome+=reward;recordEvent(p,'blue',tileName(p),reward);addLog(p.name+' resolved a blue case at '+tileName(p)+' and earned '+money(reward)+'.');}
   else addLog(p.name+' rolled '+dieValue+' on the blue case. Need 3; try again on a later visit.');
  }else{
-  const rating=weaponRating(p);caseSpinNumber=1+Math.floor(Math.random()*10);
+  const rating=weaponRating(p);caseSpinNumber=RED_WHEEL[Math.floor(Math.random()*RED_WHEEL.length)];
   const {value,outcome}=redCaseOutcome(caseSpinNumber,rating),detail=p.name+' spun '+caseSpinNumber+' against weapon rating '+rating+'. ';
   if(outcome==='win'){list.splice(list.indexOf(key),1);p.redSolved++;p.completedRedCases.push(key);p.credits+=value;p.stats.redIncome+=value;recordEvent(p,'red',tileName(p),value);addLog(detail+'Red case closed at '+tileName(p)+' for '+money(value)+'. '+p.redSolved+'/3 solved.');}
-  else if(outcome==='fine'){addLog(detail+' Red case remains open; fine '+money(3)+'.');pendingChargeAmount=3;pendingTax=true;settleTax(p);}
+  else if(outcome==='fine'){addLog(detail+' Red case remains open; fine '+money(5)+'.');pendingChargeAmount=5;pendingTax=true;settleTax(p);}
   else addLog(detail+'Red case remains open; try again later.');
  }
  if(!gameOver)render();
 }
-function buyShopUpgrade(category,id){const p=players[current];if(!rolled||gameOver||kind(p)!=='shop')return;if(category==='transport'){const item=TRANSPORT_UPGRADES.find(x=>x.id===id);if(!item||p.transportUpgrades.includes(id)||p.transportUpgrades.length>=3||p.credits<item.price)return;p.credits-=item.price;p.stats.upgradeSpend+=item.price;recordEvent(p,'upgrade',item.name,item.price);p.transportUpgrades.push(id);p.boost=p.transportUpgrades.length;addLog(p.name+' bought '+item.name+' for '+money(item.price)+'. Movement bonus is now +'+p.boost+'.');}else if(category==='equipment'){const item=EQUIPMENT_UPGRADES.find(x=>x.id===id);if(!item||p.equipmentUpgrades.includes(id)||p.equipmentUpgrades.length>=2||p.credits<item.price)return;p.credits-=item.price;p.stats.upgradeSpend+=item.price;recordEvent(p,'upgrade',item.name,item.price);p.equipmentUpgrades.push(id);p.weapon=Math.max(p.weapon,item.level);addLog(p.name+' bought '+item.name+' for '+money(item.price)+'.');}else if(category==='brakes'){if(p.brakePads||p.credits<30)return;p.credits-=30;p.stats.upgradeSpend+=30;recordEvent(p,'upgrade','Brake Pads',30);p.brakePads=true;addLog(p.name+' bought Brake Pads for '+money(30)+'. They can now hold position instead of moving.');}render();}
+function buyShopUpgrade(category,id){const p=players[current];if(!rolled||gameOver||kind(p)!=='shop')return;if(category==='transport'){const item=TRANSPORT_UPGRADES.find(x=>x.id===id);if(!item||p.transportUpgrades.includes(id)||stockRemaining('transport',id)===0||p.transportUpgrades.length>=3||p.credits<item.price)return;p.credits-=item.price;p.stats.upgradeSpend+=item.price;recordEvent(p,'upgrade',item.name,item.price);p.transportUpgrades.push(id);p.boost=p.transportUpgrades.length;addLog(p.name+' bought '+item.name+' for '+money(item.price)+'. Movement bonus is now +'+p.boost+'.');}else if(category==='equipment'){const item=EQUIPMENT_UPGRADES.find(x=>x.id===id);if(!item||p.equipmentUpgrades.includes(id)||stockRemaining('equipment',id)===0||p.equipmentUpgrades.length>=3||p.credits<item.price)return;p.credits-=item.price;p.stats.upgradeSpend+=item.price;recordEvent(p,'upgrade',item.name,item.price);p.equipmentUpgrades.push(id);p.weapon=Math.max(p.weapon,item.level);addLog(p.name+' bought '+item.name+' for '+money(item.price)+'.');}else if(category==='brakes'){if(p.brakePads||!stockRemaining('brakes','brake-pads')||p.credits<30)return;p.credits-=30;p.stats.upgradeSpend+=30;recordEvent(p,'upgrade','Brake Pads',30);p.brakePads=true;addLog(p.name+' bought Brake Pads for '+money(30)+'. They can now hold position instead of moving.');}render();}
 function useBrakePads(){const p=players[current];if(rolled||gameOver||!p.brakePads)return;rolled=true;attempted=false;travelUsed=false;p.stats.turns++;dieValue=0;addLog(p.name+' used Brake Pads and held position this turn.');render();}
 function spinWheel(){if(!pendingSpin||spinning||gameOver)return;spinning=true;const p=players[current],chance=[0.3,0.5,0.8][Math.min(p.equipmentUpgrades.length,2)],won=Math.random()<chance,payout=won?[2,3,5,8][Math.floor(Math.random()*4)]:(Math.random()<0.5?-3:-1),slot=payout===2?0:payout===3?1:payout===5?2:payout===8?3:payout===-3?4:5,wheel=$('spinWheel'),button=$('spinButton');if(button)button.disabled=true;if(wheel){const stopAngle=2160+(360-(slot*60+30));spinAngle=stopAngle;wheel.style.setProperty('--spin-to',stopAngle+'deg');wheel.classList.add('is-spinning');}spinTimer=setTimeout(()=>{if(payout===-1){loseSpinUpgrade(p);}else if(payout>0){p.credits+=payout;p.stats.spinIncome+=payout;recordEvent(p,'spin','Spin win',payout);addLog('City Spin: '+p.name+' landed on '+(payout===8?'RED':'BLUE')+' and won '+money(payout)+'.');}else{const paid=Math.min(p.credits,3);p.credits-=paid;p.stats.fines+=paid;recordEvent(p,'fine','Spin loss',paid);addLog('City Spin: '+p.name+' landed on a loss and paid '+money(paid)+'.');}pendingSpin=false;spinning=false;spinResult=logs[0];render();},1500);}
 function assignmentName(p){if(!p.assignment)return 'none';return tileName({zone:p.assignment[0],position:Number(p.assignment.slice(1))});}
@@ -92,7 +98,7 @@ function renderRoster(){
   const name=document.createElement('strong');name.textContent=p.name+(p.eliminated?' · Out':'');
   header.append(piece,name);
   if(i===current){const turn=document.createElement('span');turn.className='player-turn';turn.textContent=p.computer?'Computer turn':'Your turn';header.append(turn);}
-  const stats=document.createElement('p');stats.className='player-card-stats';stats.textContent=money(p.credits)+' · Transport '+p.transportUpgrades.length+'/3 · Equipment '+p.equipmentUpgrades.length+'/2 · Weapon rating '+weaponRating(p);
+  const stats=document.createElement('p');stats.className='player-card-stats';stats.textContent=money(p.credits)+' · Transport '+p.transportUpgrades.length+'/3 · Equipment '+p.equipmentUpgrades.length+'/3 · Weapon rating '+weaponRating(p);
   card.append(header,stats);
   for(const color of ['blue','red']){
    const group=document.createElement('div');group.className='player-cases player-cases-'+color;
@@ -107,7 +113,7 @@ function renderRoster(){
  }));
 }
 function actionButton(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled||isComputerTurn();button.addEventListener('click',fn);return button;}
-function renderAction(){const p=players[current],type=kind(p),box=$('missionBox'),up=$('upgradeChoices');box.replaceChildren();up.replaceChildren();box.classList.add('hidden');up.classList.add('hidden');if(!rolled){if(p.brakePads){up.append(actionButton('Use Brake Pads · hold position',useBrakePads));up.classList.remove('hidden');}return;}if(pendingAssignment||pendingTax)return;if(type==='place'&&(caseTypesAt(p).length||caseSpinNumber!==null)){box.classList.remove('hidden');const description=document.createElement('p');description.textContent='Choose a case at '+tileName(p)+'. Blue cases are easier. Solve 3 red cases, then return to Finish to win.';box.append(description);if(caseTypesAt(p).includes('red')||caseSpinNumber!==null)box.append(createRedCaseWheel());for(const color of caseTypesAt(p)){const label=color==='blue'?'Blue case · needs 3+ · '+money(2):'Spin red case · below '+weaponRating(p)+' · '+money(5)+' / '+money(8);box.append(actionButton(attempted?'Attempt used':label,()=>handleIncident(color),attempted));}}if(type==='taxi'&&!travelUsed)for(const key of ['O28','O12','I14','I6']){const dest={zone:key[0],position:Number(key.slice(1))};up.append(actionButton(tileName(dest)+' · '+(dest.zone==='I'?'inner':'outer'),()=>taxiRide(key)));}if(type==='shop'){const heading=label=>{const h=document.createElement('strong');h.className='shop-group-label';h.textContent=label;up.append(h);};heading('Transport upgrades · '+p.transportUpgrades.length+'/3');for(const item of TRANSPORT_UPGRADES){const owned=p.transportUpgrades.includes(item.id),blocked=p.transportUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price),()=>buyShopUpgrade('transport',item.id),owned||blocked||p.credits<item.price));}heading('Equipment · '+p.equipmentUpgrades.length+'/2 · Weapon rating '+weaponRating(p));for(const item of EQUIPMENT_UPGRADES){const owned=p.equipmentUpgrades.includes(item.id),blocked=p.equipmentUpgrades.length>=2&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price),()=>buyShopUpgrade('equipment',item.id),owned||blocked||p.credits<item.price));}heading('Other');up.append(actionButton((p.brakePads?'Owned · ':'Buy ')+'Brake Pads · '+money(30),()=>buyShopUpgrade('brakes','brake-pads'),p.brakePads||p.credits<30));}if(up.children.length)up.classList.remove('hidden');}
+function renderAction(){const p=players[current],type=kind(p),box=$('missionBox'),up=$('upgradeChoices');box.replaceChildren();up.replaceChildren();box.classList.add('hidden');up.classList.add('hidden');if(!rolled){if(p.brakePads){up.append(actionButton('Use Brake Pads · hold position',useBrakePads));up.classList.remove('hidden');}return;}if(pendingAssignment||pendingTax)return;if(type==='place'&&(caseTypesAt(p).length||caseSpinNumber!==null)){box.classList.remove('hidden');const description=document.createElement('p');description.textContent='Choose a case at '+tileName(p)+'. Blue cases are easier. Solve 3 red cases, then return to Finish to win.';box.append(description);if(caseTypesAt(p).includes('red')||caseSpinNumber!==null)box.append(createRedCaseWheel());for(const color of caseTypesAt(p)){const label=color==='blue'?'Blue case · needs 3+ · '+money(2):'Spin red case · below '+weaponRating(p)+' · '+money(5)+' / '+money(8);box.append(actionButton(attempted?'Attempt used':label,()=>handleIncident(color),attempted));}}if(type==='taxi'&&!travelUsed)for(const key of ['O28','O12','I14','I6']){const dest={zone:key[0],position:Number(key.slice(1))};up.append(actionButton(tileName(dest)+' · '+(dest.zone==='I'?'inner':'outer'),()=>taxiRide(key)));}if(type==='shop'){const heading=label=>{const h=document.createElement('strong');h.className='shop-group-label';h.textContent=label;up.append(h);};heading('Transport upgrades · '+p.transportUpgrades.length+'/3');for(const item of TRANSPORT_UPGRADES){const owned=p.transportUpgrades.includes(item.id),blocked=p.transportUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('transport',item.id),()=>buyShopUpgrade('transport',item.id),owned||blocked||!stockRemaining('transport',item.id)||p.credits<item.price));}heading('Equipment · '+p.equipmentUpgrades.length+'/3 · Weapon rating '+weaponRating(p));for(const item of EQUIPMENT_UPGRADES){const owned=p.equipmentUpgrades.includes(item.id),blocked=p.equipmentUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('equipment',item.id),()=>buyShopUpgrade('equipment',item.id),owned||blocked||!stockRemaining('equipment',item.id)||p.credits<item.price));}heading('Other');up.append(actionButton((p.brakePads?'Owned · ':'Buy ')+'Brake Pads · '+money(30)+' · Stock '+stockRemaining('brakes','brake-pads'),()=>buyShopUpgrade('brakes','brake-pads'),p.brakePads||!stockRemaining('brakes','brake-pads')||p.credits<30));}if(up.children.length)up.classList.remove('hidden');}
 function finishGame(p,reason='Three red cases solved and safely returned to Finish.'){closeSquareDialog();gameOver=true;shiftActive=false;cancelComputer();$('game').classList.add('hidden');$('winner').classList.remove('hidden');$('winnerTitle').textContent=p.name+' wins '+city+' City Rescue!';$('winnerText').textContent=reason;renderGameAnalysis();}
 for(const name of Object.keys(CITIES)){const option=document.createElement('option');option.value=option.textContent=name;$('cityChoice').append(option);}
 $('cityChoice').addEventListener('change',previewCity);$('playerCount').addEventListener('change',buildNameFields);$('startGame').addEventListener('click',startGame);$('rollButton').addEventListener('click',rollMove);$('endTurn').addEventListener('click',endTurn);$('newGame').addEventListener('click',()=>{if(confirm('End this shift and choose a city?'))showSetup()});$('playAgain').addEventListener('click',showSetup);buildNameFields();previewCity();
@@ -122,10 +128,10 @@ function renderSquareDialog(){
  const active=shiftActive&&rolled&&!gameOver&&(pendingTax||pendingAssignment||(type==='spin'&&(pendingSpin||spinResult))||(type==='connector'&&!travelUsed));
  if(!active){closeSquareDialog();return;}
  if(spinning&&dialog.open)return;
- box.replaceChildren();$('squareDialogTitle').textContent=pendingTax?'Sell an upgrade to pay '+(pendingChargeAmount===3?'fine':'tax'):pendingAssignment?'Choose an assignment':type==='spin'?'City Spin':tileName(p)+' corridor';
- if(pendingTax){const description=document.createElement('p');description.textContent=p.name+' owes '+money(pendingChargeAmount)+' '+(pendingChargeAmount===3?'fine':'tax')+' and has '+money(p.credits)+'. Choose an upgrade to sell at two-thirds of its purchase price.';box.append(description);for(const item of ownedUpgrades(p))box.append(actionButton('Sell '+item.name+' · '+money(resaleValue(item)),()=>sellForTax(item.category,item.id)));}
+ box.replaceChildren();$('squareDialogTitle').textContent=pendingTax?'Sell an upgrade to pay '+(pendingChargeAmount===5?'fine':'tax'):pendingAssignment?'Choose an assignment':type==='spin'?'City Spin':tileName(p)+' corridor';
+ if(pendingTax){const description=document.createElement('p');description.textContent=p.name+' owes '+money(pendingChargeAmount)+' '+(pendingChargeAmount===5?'fine':'tax')+' and has '+money(p.credits)+'. Choose an upgrade to sell at two-thirds of its purchase price.';box.append(description);for(const item of ownedUpgrades(p))box.append(actionButton('Sell '+item.name+' · '+money(resaleValue(item)),()=>sellForTax(item.category,item.id)));}
  if(pendingAssignment){const description=document.createElement('p');description.textContent=p.name+': choose blue to earn money for equipment, or red to work towards winning.';const blue=actionButton('Pick up blue assignment',()=>pickAssignment('blue')),red=actionButton('Pick up red assignment',()=>pickAssignment('red'));blue.className='assignment-blue';red.className='assignment-red';box.append(description,blue,red);}
- if(type==='spin'&&pendingSpin){const description=document.createElement('p');description.textContent='Spin for a blue win of '+money(2)+', '+money(3)+' or '+money(5)+', a red win of '+money(8)+', a '+money(3)+' loss, or lose an upgrade. Weapon rating '+weaponRating(p)+' gives '+[30,50,80][Math.min(p.equipmentUpgrades.length,2)]+'% win odds.';const wheel=createSpinWheel();const button=actionButton('Spin the wheel',spinWheel,spinning);button.id='spinButton';box.append(description,wheel,button);}
+ if(type==='spin'&&pendingSpin){const description=document.createElement('p');description.textContent='Spin for a blue win of '+money(2)+', '+money(3)+' or '+money(5)+', a red win of '+money(8)+', a '+money(3)+' loss, or lose an upgrade. For this separate City Spin, equipment gives '+[30,50,80][Math.min(p.equipmentUpgrades.length,2)]+'% win odds.';const wheel=createSpinWheel();const button=actionButton('Spin the wheel',spinWheel,spinning);button.id='spinButton';box.append(description,wheel,button);}
  if(type==='spin'&&spinResult){const result=document.createElement('p');result.className='spin-result';result.textContent=spinResult;result.setAttribute('role','status');box.append(createSpinWheel(true),result);if(!watching)box.append(actionButton('Continue',()=>{spinResult=null;render();}));}
  if(type==='connector'){const description=document.createElement('p');description.textContent=p.name+': travel to the '+(p.zone==='O'?'inner':'outer')+' track, or stay on your current track.';box.append(description,actionButton('Travel to '+(p.zone==='O'?'inner':'outer')+' track',takeConnector),actionButton('Stay on this track',stayOnTrack));}
  if(!dialog.open)dialog.showModal();
@@ -135,10 +141,10 @@ $('squareDialog').addEventListener('cancel',event=>{event.preventDefault();if(is
 function createRedCaseWheel(){
  const frame=document.createElement('div');frame.className='spin-wheel-frame';
  const wheel=document.createElement('div');wheel.className='spin-wheel';
- wheel.setAttribute('role','img');wheel.setAttribute('aria-label',caseSpinNumber===null?'Red case spinner, numbers 1 to 10':'Red case spinner landed on '+caseSpinNumber);
- wheel.style.background='conic-gradient(from -18deg,'+Array.from({length:10},(_,i)=>(i===9?'#54363d':i%2?'#ad394b':'#833044')+' '+(i*36)+'deg '+((i+1)*36)+'deg').join(',')+')';
- for(let i=0;i<10;i++){const label=document.createElement('span');label.className='spin-sector-label';const angle=i*36*Math.PI/180;label.style.left=(50+34*Math.sin(angle))+'%';label.style.top=(50-34*Math.cos(angle))+'%';const value=document.createElement('strong');value.textContent=String(i+1);if(caseSpinNumber===i+1){value.style.background='#fff';value.style.color='#632032';value.style.borderRadius='50%';value.style.padding='4px';}label.append(value);wheel.append(label);}
- if(caseSpinNumber!==null)wheel.style.transform='rotate('+(-36*(caseSpinNumber-1))+'deg)';
+ wheel.setAttribute('role','img');wheel.setAttribute('aria-label',caseSpinNumber===null?'Red case spinner, numbers 1 to 9':'Red case spinner landed on '+caseSpinNumber);
+ wheel.style.background='conic-gradient(from -20deg,'+RED_WHEEL.map((n,i)=>(n===9?'#54363d':i%2?'#ad394b':'#833044')+' '+(i*40)+'deg '+((i+1)*40)+'deg').join(',')+')';
+ for(let i=0;i<RED_WHEEL.length;i++){const label=document.createElement('span');label.className='spin-sector-label';const angle=i*40*Math.PI/180;label.style.left=(50+34*Math.sin(angle))+'%';label.style.top=(50-34*Math.cos(angle))+'%';const value=document.createElement('strong');value.textContent=String(RED_WHEEL[i]);if(caseSpinNumber===RED_WHEEL[i]){value.style.background='#fff';value.style.color='#632032';value.style.borderRadius='50%';value.style.padding='4px';}label.append(value);wheel.append(label);}
+ if(caseSpinNumber!==null)wheel.style.transform='rotate('+(-40*RED_WHEEL.indexOf(caseSpinNumber))+'deg)';
  frame.append(wheel);return frame;
 }
 function createSpinWheel(settled=false){
@@ -202,7 +208,7 @@ function removeOwnedUpgrade(p,item){
  else p.brakePads=false;
 }
 function settleTax(p){
- const amount=pendingChargeAmount, fine=amount===3, charge=fine?'fine':'tax';
+ const amount=pendingChargeAmount, fine=amount===5, charge=fine?'fine':'tax';
  if(p.credits<amount&&ownedUpgrades(p).length)return;
  const paid=Math.min(p.credits,amount);p.credits=Math.round((p.credits-paid)*10000)/10000;p.stats[fine?'fines':'tax']+=paid;recordEvent(p,charge,(fine?'Red-case fine':'Tax')+' at '+tileName(p),paid);pendingTax=false;pendingChargeAmount=2;
  addLog(p.name+' paid '+money(paid)+' in '+charge+'.');
@@ -212,5 +218,5 @@ function sellForTax(category,id){
  const p=players[current];if(!pendingTax||gameOver)return;
  const item=ownedUpgrades(p).find(x=>x.category===category&&x.id===id);if(!item)return;
  const value=resaleValue(item);removeOwnedUpgrade(p,item);p.credits=Math.round((p.credits+value)*10000)/10000;p.stats.resaleIncome+=value;recordEvent(p,'upgrade-sold',item.name,value);
- addLog(p.name+' sold '+item.name+' for '+money(value)+' to pay '+(pendingChargeAmount===3?'fine':'tax')+'.');settleTax(p);if(!gameOver)render();
+ addLog(p.name+' sold '+item.name+' for '+money(value)+' to pay '+(pendingChargeAmount===5?'fine':'tax')+'.');settleTax(p);if(!gameOver)render();
 }
