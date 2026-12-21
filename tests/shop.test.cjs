@@ -20,7 +20,7 @@ console.log('PASS: computer shop turns with low/high balances, purchase limits, 
 for(const city of run('Object.keys(CITIES)')){
  run(`$('cityChoice').value=${JSON.stringify(city)};startGame();renderBoard()`);
  assert.equal(run("$('board').children.flatMap(x=>x.children).filter(x=>x.className==='tokens').flatMap(x=>x.children).length"),2,'Exactly one piece per player in '+city);
- assert.equal(run("$('board').children.flatMap(x=>x.children).filter(x=>x.className==='case-markers').flatMap(x=>x.children).length"),6,'Three cases of each colour');
+ assert.equal(run("$('board').children.flatMap(x=>x.children).filter(x=>x.className==='case-markers').flatMap(x=>x.children).length"),3,'Three blue cases for the active player');
  run("players[0].zone='O';players[0].position=28;players[1].zone='I';players[1].position=14;renderBoard();renderBoard()");
  assert.equal(run("$('board').children.flatMap(x=>x.children).filter(x=>x.className==='tokens').flatMap(x=>x.children).map(x=>x.textContent).sort().join(',')"),'1,2','Connector and repeated render do not duplicate players');
 }
