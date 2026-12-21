@@ -3,47 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b3d">
+<meta name="theme-color" content="#071019">
 <meta name="description" content="City Rescue is a turn-based board game prototype about getting across town and helping where you are needed.">
 <title>City Rescue — Choose your city</title>
 <link rel="icon" href="assets/city-rescue-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="city-rescue-board.css">
+<link rel="stylesheet" href="station-layout.css?v=1">
 <script src="cities.js" defer></script>
-<script src="city-rescue-board.js?v=numbered-cases" defer></script>
+<script src="city-rescue-board.js?v=station-layout-1" defer></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="#" aria-label="City Rescue home"><img src="assets/city-rescue-logo.svg" alt="City Rescue"></a><span class="prototype-tag">PLAYABLE PROTOTYPE</span></header>
+<header class="topbar"><div class="brand"><img src="assets/city-rescue-logo.svg" alt="City Rescue"><div><h1>CITY <span>RESCUE</span></h1><p>Board game for 2–4 players</p></div></div><div class="header-actions"><button id="showRules" class="quiet" type="button">How to play</button><button id="newGame" class="quiet hidden" type="button">End game</button></div></header>
 <main>
 <section id="setup" class="screen setup-screen">
-<div class="hero-copy"><p class="eyebrow">A CITY-WIDE TEAM CHALLENGE</p><h1>Help is on the way.</h1><p>Move through the city, reach emergency calls, and get everyone safely back to base. Plan your route, improve your vehicle, and be ready when the next call comes in.</p></div>
+<div class="lobby-hero"><div class="hero-copy"><p class="eyebrow">CITY RESCUE · RESCUE HQ</p><h1>Choose your game</h1><p>Choose a city and lead your rescue crew. Solve three red cases, then return to Finish to win.</p></div><img id="cityPreview" class="city-preview" src="assets/boards/blank.svg" alt="City Rescue board with blank place names"></div>
 <div class="setup-card">
-<h2>Build your rescue team</h2>
-<label for="cityChoice">Choose your city</label><select id="cityChoice"><option value="" selected>Choose a city…</option></select><img id="cityPreview" class="city-preview" src="assets/boards/blank.svg" alt="City Rescue board with blank place names">
+<p class="eyebrow">SINGLE DEVICE</p><h2>Start a local game</h2>
+<label for="cityChoice">Choose your city</label><select id="cityChoice"><option value="" selected>Choose a city…</option></select>
 <label for="gameMode">Game mode</label><select id="gameMode"><option value="human">Play with people</option><option value="computer">Player vs Computer</option><option value="watch">Watch two computers play</option></select>
 <label for="playerCount">Players</label>
 <select id="playerCount"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select>
 <div id="nameFields" class="name-fields"></div>
-<button id="startGame" class="primary full" disabled>Start the shift</button>
+<button id="startGame" class="primary full" disabled>Start game</button>
 <p class="fine-print">Pass-and-play on one device. No account needed.</p>
 </div>
 </section>
 <section id="game" class="screen game-screen hidden">
-<div class="game-heading"><div><p class="eyebrow">CITY RESCUE • BOARD GAME</p><h1 id="gameTitle">City Rescue</h1></div><button id="newGame" class="quiet">New game</button></div>
+<h1 id="gameTitle" class="sr-only">City Rescue</h1>
 <div class="game-layout">
 <section class="board-panel" aria-label="City map">
-<div class="board-top"><div><strong id="boardCity">City Rescue</strong><small>21 places · connectors travel both ways</small></div><span class="shift-badge">SHIFT IN PROGRESS</span></div>
-<div class="board-scroll"><div id="board" class="board"></div></div><p class="fine-print">The board automatically scales to fit your screen.</p>
+<div class="board-top"><h2 id="boardCity">City Rescue</h2><span id="modeDisplay">Player vs Computer</span></div>
+<div class="board-scroll"><div id="board" class="board"></div></div>
 <div class="map-legend"><span>🗂️ Assignments</span><span>🧰 Supplies</span><span>🎡 Spin</span><span>💷 Tax</span><span>🚕 Taxi</span><span>🚑 Rescue calls</span></div>
 </section>
 <aside class="side-panel">
-<div class="turn-card"><div class="turn-label">CURRENT RESCUE CREW</div><h2 id="currentName">—</h2><div class="turn-stats"><span><b id="solvedCount">0</b><small>red cases</small></span><span><b id="creditCount">£0</b><small>cash</small></span><span><b id="boostCount">+0</b><small>vehicle boost</small></span></div></div>
-<div class="action-card"><div class="action-top"><h3 id="actionTitle">Ready for dispatch</h3><span id="die" class="die">—</span></div><p id="message" aria-live="polite">Roll the die to travel along the city route.</p><div id="missionBox" class="mission-box hidden"></div><div id="upgradeChoices" class="upgrade-choices hidden"></div><div class="actions"><button id="rollButton" class="primary">Roll to move</button><button id="endTurn" class="secondary hidden">End turn</button></div></div>
+<div class="turn-card action-card"><div class="action-top"><div><p class="turn-label" id="turnNumber">CURRENT RESCUE CREW</p><h2 id="currentName">—</h2></div><span id="die" class="die" role="img" aria-label="Die"></span></div><div class="turn-stats"><span><b id="solvedCount">0</b><small>red cases</small></span><span><b id="creditCount">£0</b><small>cash</small></span><span><b id="boostCount">+0</b><small>vehicle boost</small></span></div><h3 id="actionTitle">Ready for dispatch</h3><p id="message" aria-live="polite">Roll the die to travel along the city route.</p><div id="missionBox" class="mission-box hidden"></div><div id="upgradeChoices" class="upgrade-choices hidden"></div><div class="actions"><button id="rollButton" class="primary">Roll to move</button><button id="endTurn" class="secondary hidden">End turn</button></div></div>
 <div class="roster-card"><h3>Rescue crews</h3><div id="roster"></div></div>
 <div class="log-card"><h3>Dispatch log</h3><ul id="log"></ul></div>
 </aside>
 </div>
-<div class="rules-note"><strong>How to win:</strong> Solve three red cases, then return to Finish to win. Start with three blue assignments and £1,000 (€1,000 in European cities). On Assignments squares, choose a blue or red assignment. Blue cases earn money for better equipment; red cases count towards winning. Red cases use a 1–9 spinner in mixed order: weapon ratings 3, 5, 6 and 7 (zero through three equipment upgrades) win only when the spun number is lower. A successful 1 earns £800 (€800), other wins earn £500 (€500), 9 fines £500 (€500), and other failures carry no fine. Up to three different equipment and three transport upgrades may be held. Shared shop stock has four Detainers and four On-board PCs, one of every other item; sold or lost items return to stock. Equipment also improves City Spin odds; the wheel can pay blue or red winnings, charge a loss, or remove one owned upgrade. Use either connector to move between the inner and outer tracks in both directions, once per turn. If cash cannot cover tax or a red-case fine, sell upgrades for two-thirds of their purchase price (rounded up to the nearest £100 or €100). If you still cannot pay, pay your remaining cash and leave the game.</div>
+<dialog id="rulesDialog" aria-labelledby="rulesTitle"><h2 id="rulesTitle">How to play</h2><div class="rules-note"><strong>How to win:</strong> Solve three red cases, then return to Finish to win. Start with three blue assignments and £1,000 (€1,000 in European cities). On Assignments squares, choose a blue or red assignment. Blue cases earn money for better equipment; red cases count towards winning. Red cases use a 1–9 spinner in mixed order: weapon ratings 3, 5, 6 and 7 (zero through three equipment upgrades) win only when the spun number is lower. A successful 1 earns £800 (€800), other wins earn £500 (€500), 9 fines £500 (€500), and other failures carry no fine. Up to three different equipment and three transport upgrades may be held. Shared shop stock has four Detainers and four On-board PCs, one of every other item; sold or lost items return to stock. Equipment also improves City Spin odds; the wheel can pay blue or red winnings, charge a loss, or remove one owned upgrade. Use either connector to move between the inner and outer tracks in both directions, once per turn. If cash cannot cover tax or a red-case fine, sell upgrades for two-thirds of their purchase price (rounded up to the nearest £100 or €100). If you still cannot pay, pay your remaining cash and leave the game.</div><form method="dialog"><button class="primary full">Back to the board</button></form></dialog>
 </section>
 <section id="winner" class="winner-screen hidden" aria-live="polite"><div class="winner-card"><img src="assets/city-rescue-logo.svg" alt=""><p class="eyebrow">SHIFT COMPLETE</p><h1 id="winnerTitle">Great work, team!</h1><p id="winnerText"></p><div id="gameAnalysis"></div><button id="playAgain" class="primary">Play again</button></div></section>
 </main>
