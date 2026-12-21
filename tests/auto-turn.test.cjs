@@ -25,3 +25,18 @@ start();landOn('O4');assert.equal(timers.size,0);run('spinWheel()');tick(1500);a
 start();landOn('O1');run("$('rulesDialog').open=true");tick();assert.equal(run('current'),0);run("$('rulesDialog').open=false");tick(250);assert.equal(run('current'),1);
 start();landOn('O1');run('showSetup()');assert.equal(timers.size,0);assert.equal(run('shiftActive'),false);
 console.log('PASS: automatic one-second turns, all optional choices, spinner results, rules pause and reset.');
+
+// The movement face and number remain readable when the next player takes over.
+start();run("players[current].zone='O';players[current].position=1;players[current].blueCases=[];players[current].redCases=[];Math.random=()=>0.8;rollMove()");
+assert.equal(run('dieValue'),5);
+assert.equal(run("$('die').children.filter(p=>p.className==='on').length"),5);
+assert.equal(run("$('dieReadout').textContent"),'Rolled: 5');
+tick();
+assert.equal(run('current'),1);
+assert.equal(run('dieValue'),null);
+assert.equal(run("$('die').children.filter(p=>p.className==='on').length"),5);
+assert.equal(run("$('dieReadout').textContent"),'Last roll: 5');
+start();
+assert.equal(run("$('die').children.filter(p=>p.className==='on').length"),0);
+assert.equal(run("$('dieReadout').textContent"),'Ready');
+console.log('PASS: visible dice pips and last roll survive automatic handover, then reset for a new game.');

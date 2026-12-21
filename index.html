@@ -9,9 +9,9 @@
 <link rel="icon" href="assets/city-rescue-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="city-rescue-board.css">
-<link rel="stylesheet" href="station-layout.css?v=1">
+<link rel="stylesheet" href="station-layout.css?v=dice-2">
 <script src="cities.js" defer></script>
-<script src="city-rescue-board.js?v=auto-turn-2" defer></script>
+<script src="city-rescue-board.js?v=dice-3" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="brand"><img src="assets/city-rescue-logo.svg" alt="City Rescue"><div><h1>CITY <span>RESCUE</span></h1><p>Board game for 2–4 players</p></div></div><div class="header-actions"><button id="showRules" class="quiet" type="button">How to play</button><button id="newGame" class="quiet hidden" type="button">End game</button></div></header>
@@ -38,7 +38,7 @@
 
 </section>
 <aside class="side-panel">
-<div class="turn-card action-card"><div class="action-top"><div><p class="turn-label" id="turnNumber">CURRENT RESCUE CREW</p><h2 id="currentName">—</h2></div><span id="die" class="die" role="img" aria-label="Die"></span></div><div class="turn-stats"><span><b id="solvedCount">0</b><small>red cases</small></span><span><b id="creditCount">£0</b><small>cash</small></span><span><b id="boostCount">+0</b><small>vehicle boost</small></span></div><h3 id="actionTitle">Ready for dispatch</h3><p id="message" aria-live="polite">Roll the die to travel along the city route.</p><div id="missionBox" class="mission-box hidden"></div><div id="upgradeChoices" class="upgrade-choices hidden"></div><div class="actions"><button id="rollButton" class="primary">Roll to move</button><button id="endTurn" class="secondary hidden">Leave shop</button></div></div>
+<div class="turn-card action-card"><div class="action-top"><div><p class="turn-label" id="turnNumber">CURRENT RESCUE CREW</p><h2 id="currentName">—</h2></div><div class="die-display"><span id="die" class="die" role="img" aria-label="Die"></span><span id="dieReadout" class="die-readout" aria-hidden="true">Ready</span></div></div><div class="turn-stats"><span><b id="solvedCount">0</b><small>red cases</small></span><span><b id="creditCount">£0</b><small>cash</small></span><span><b id="boostCount">+0</b><small>vehicle boost</small></span></div><h3 id="actionTitle">Ready for dispatch</h3><p id="message" aria-live="polite">Roll the die to travel along the city route.</p><div id="missionBox" class="mission-box hidden"></div><div id="upgradeChoices" class="upgrade-choices hidden"></div><div class="actions"><button id="rollButton" class="primary">Roll to move</button><button id="endTurn" class="secondary hidden">Leave shop</button></div></div>
 <div class="roster-card"><h3>Rescue crews</h3><div id="roster"></div></div>
 <div class="log-card"><h3>Dispatch log</h3><ul id="log"></ul></div>
 </aside>
