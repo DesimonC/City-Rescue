@@ -40,3 +40,11 @@ start();
 assert.equal(run("$('die').children.filter(p=>p.className==='on').length"),0);
 assert.equal(run("$('dieReadout').textContent"),'Ready');
 console.log('PASS: visible dice pips and last roll survive automatic handover, then reset for a new game.');
+
+// All per-player totals are in the appropriate player card, not the turn controls.
+start();run("players[0].credits=17;players[0].boost=1;players[0].blueSolved=2;players[0].redSolved=1;renderRoster()");
+const stats=run("$('roster').children[0].children.find(e=>e.className==='player-card-stats').children.map(e=>e.children.map(c=>c.textContent).join(':')).join('|')");
+assert.equal(stats,'£1,700:Cash|+1:Movement|2:Blue cases solved|1/3:Red cases solved');
+assert.equal(run("$('roster').children[1].children.find(e=>e.className==='player-card-stats').children[0].children[0].textContent"),'£1,000');
+assert.ok(!fs.readFileSync('index.html','utf8').includes('id="solvedCount"'));
+console.log('PASS: separate player cards show cash, movement, blue and red case totals.');
