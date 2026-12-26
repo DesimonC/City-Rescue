@@ -7,7 +7,16 @@ for (let i=0;i<4;i++) {
  assert.equal(run('players[current].equipmentUpgrades.length'),1);
  assert.equal(run('weaponRating(players[current])'),5);
 }
-assert.equal(run("stockRemaining('equipment','detainer')"),0);
+assert.equal(run("stockRemaining('equipment','detainer')"),1);
+assert.equal(run("players.reduce((total,p)=>total+p.transportUpgrades.length,0)"),1);
+for (const id of run("[...TRANSPORT_UPGRADES,...EQUIPMENT_UPGRADES].map(item=>item.id).concat('brake-pads')")) {
+ assert.equal(run('stockCapacity('+JSON.stringify(id)+')'),id==='detainer'?5:id==='brake-pads'?2:1);
+}
+run("current=0;buyShopUpgrade('brakes','brake-pads');buyShopUpgrade('brakes','brake-pads');current=1;buyShopUpgrade('brakes','brake-pads');current=2;buyShopUpgrade('brakes','brake-pads')");
+assert.equal(run("stockRemaining('brakes','brake-pads')"),0);
+assert.equal(run('players[2].brakePads'),false);
+run("removeOwnedUpgrade(players[1],{category:'brakes',id:'brake-pads'})");
+assert.equal(run("stockRemaining('brakes','brake-pads')"),1);
 assert.equal(run("stockRemaining('transport','onboard-pc')"),0);
 run("current=0;buyShopUpgrade('equipment','stunner');buyShopUpgrade('equipment','capturer');buyShopUpgrade('equipment','immobiliser')");
 assert.equal(run('weaponRating(players[0])'),7);
