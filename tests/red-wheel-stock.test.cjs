@@ -8,16 +8,25 @@ for (let i=0;i<4;i++) {
  assert.equal(run('weaponRating(players[current])'),5);
 }
 assert.equal(run("stockRemaining('equipment','detainer')"),1);
-assert.equal(run("players.reduce((total,p)=>total+p.transportUpgrades.length,0)"),1);
+assert.equal(run("players.reduce((total,p)=>total+p.transportUpgrades.length,0)"),4);
 for (const id of run("[...TRANSPORT_UPGRADES,...EQUIPMENT_UPGRADES].map(item=>item.id).concat('brake-pads')")) {
- assert.equal(run('stockCapacity('+JSON.stringify(id)+')'),id==='detainer'?5:id==='brake-pads'?2:1);
+ assert.equal(run('stockCapacity('+JSON.stringify(id)+')'),['detainer','onboard-pc'].includes(id)?5:['brake-pads','freeze-gun'].includes(id)?2:1);
 }
 run("current=0;buyShopUpgrade('brakes','brake-pads');buyShopUpgrade('brakes','brake-pads');current=1;buyShopUpgrade('brakes','brake-pads');current=2;buyShopUpgrade('brakes','brake-pads')");
 assert.equal(run("stockRemaining('brakes','brake-pads')"),0);
 assert.equal(run('players[2].brakePads'),false);
 run("removeOwnedUpgrade(players[1],{category:'brakes',id:'brake-pads'})");
 assert.equal(run("stockRemaining('brakes','brake-pads')"),1);
-assert.equal(run("stockRemaining('transport','onboard-pc')"),0);
+assert.equal(run("stockRemaining('transport','onboard-pc')"),1);
+run("current=0;buyShopUpgrade('transport','onboard-pc')");
+assert.equal(run("stockRemaining('transport','onboard-pc')"),1);
+assert.equal(run("players[0].transportUpgrades.length"),1);
+run("current=1;buyShopUpgrade('equipment','freeze-gun');current=2;buyShopUpgrade('equipment','freeze-gun');current=3;buyShopUpgrade('equipment','freeze-gun')");
+assert.equal(run("stockRemaining('equipment','freeze-gun')"),0);
+assert.equal(run("players[3].equipmentUpgrades.includes('freeze-gun')"),false);
+run("removeOwnedUpgrade(players[1],{category:'equipment',id:'freeze-gun'});removeOwnedUpgrade(players[2],{category:'equipment',id:'freeze-gun'})");
+assert.equal(run("stockRemaining('equipment','freeze-gun')"),2);
+assert.equal(run("[...TRANSPORT_UPGRADES,...EQUIPMENT_UPGRADES].reduce((sum,item)=>sum+stockCapacity(item.id),stockCapacity('brake-pads'))"),23);
 run("current=0;buyShopUpgrade('equipment','stunner');buyShopUpgrade('equipment','capturer');buyShopUpgrade('equipment','immobiliser')");
 assert.equal(run('weaponRating(players[0])'),7);
 assert.equal(run('players[0].equipmentUpgrades.length'),3);
