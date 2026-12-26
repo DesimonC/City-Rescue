@@ -32,7 +32,7 @@ const openRedCases = new Set();
 const dealtRedCases = new Set();
 const RED_WHEEL = [1,6,3,8,5,2,7,4,9];
 const weaponRating = p => [3,5,6,7][Math.min(p.equipmentUpgrades.length,3)];
-const stockCapacity = id => ['onboard-pc','detainer'].includes(id)?4:1;
+const stockCapacity = id => id==='detainer'?5:id==='brake-pads'?2:1;
 function stockRemaining(category,id){
  const count=players.filter(p=>category==='brakes'?p.brakePads:(category==='transport'?p.transportUpgrades:p.equipmentUpgrades).includes(id)).length;
  return Math.max(0,stockCapacity(id)-count);
