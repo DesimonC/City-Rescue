@@ -36,7 +36,7 @@ let blueSpinNumber=null, pendingChargeReason='Tax';
 function blueCaseOutcome(number){
  if(number===9)return {value:-2,outcome:'fine',color:'#6b3947'};
  if(number===8)return {value:0,outcome:'assignment',color:'#28547a'};
- if(number<=4)return {value:3,outcome:'win',color:'#225842'};
+ if(number<=4)return {value:number===1?5:3,outcome:'win',color:'#225842'};
  return {value:0,outcome:'lose',color:'#743a47'};
 }
 // The same eight equal sectors as Space Station, independent of equipment.
@@ -127,7 +127,7 @@ function handleIncident(color){
  attempted=true;p.handled.push(key);
  if(color==='blue'){
   blueSpinNumber=BLUE_WHEEL[Math.floor(Math.random()*BLUE_WHEEL.length)];
-  const {value,outcome}=blueCaseOutcome(blueSpinNumber),detail=p.name+' spun '+blueSpinNumber+' on the blue case. ';
+  const {value,outcome}=blueCaseOutcome(blueSpinNumber),detail=p.name+' spun '+blueOutcomeLabel(blueSpinNumber)+' on the blue case. ';
   if(outcome==='win'){
    list.splice(list.indexOf(key),1);p.blueSolved++;p.credits+=value;p.stats.blueIncome+=value;recordEvent(p,'blue',tileName(p),value);addLog(detail+'Case closed for '+money(value)+'.');
   }else if(outcome==='assignment'){
@@ -221,7 +221,7 @@ function renderRoster(){
  }));
 }
 function actionButton(label,fn,disabled=false){const button=document.createElement('button');button.textContent=label;button.disabled=disabled||isComputerTurn();button.addEventListener('click',fn);return button;}
-function renderAction(){const p=players[current],type=kind(p),box=$('missionBox'),up=$('upgradeChoices');box.replaceChildren();up.replaceChildren();box.classList.add('hidden');up.classList.add('hidden');if(!rolled){if(p.brakePads){up.append(actionButton('Use Brake Pads · hold position',useBrakePads));up.classList.remove('hidden');}return;}if(pendingAssignment||pendingTax)return;if(type==='place'&&(caseTypesAt(p).length||caseSpinNumber!==null||blueSpinNumber!==null)){box.classList.remove('hidden');const description=document.createElement('p');description.textContent='Choose a case at '+tileName(p)+'. Blue cases are easier. Solve 3 red cases, then return to Finish to win.';box.append(description);if(blueSpinNumber!==null||(!attempted&&caseTypesAt(p).includes('blue')))box.append(createBlueCaseWheel());if(caseSpinNumber!==null||(!attempted&&caseTypesAt(p).includes('red')))box.append(createRedCaseWheel());for(const color of caseTypesAt(p)){const label=color==='blue'?'Spin blue case · 44.4% win · '+money(3):(openRedCases.has(keyFor(p))?'Investigate open red case · below ':'Spin red case · below ')+weaponRating(p)+' · '+money(5)+' / '+money(8);box.append(actionButton(attempted?'Attempt used':label,()=>handleIncident(color),attempted));}}if(type==='taxi'&&!travelUsed)for(const key of ['O28','O12','I14','I6']){const dest={zone:key[0],position:Number(key.slice(1))};up.append(actionButton(tileName(dest)+' · '+(dest.zone==='I'?'inner':'outer'),()=>taxiRide(key)));}if(type==='shop'&&!shopDone){const heading=label=>{const h=document.createElement('strong');h.className='shop-group-label';h.textContent=label;up.append(h);};heading('Transport upgrades · '+p.transportUpgrades.length+'/3');for(const item of TRANSPORT_UPGRADES){const owned=p.transportUpgrades.includes(item.id),blocked=p.transportUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('transport',item.id),()=>buyShopUpgrade('transport',item.id),owned||blocked||!stockRemaining('transport',item.id)||p.credits<item.price));}heading('Equipment · '+p.equipmentUpgrades.length+'/3 · Weapon rating '+weaponRating(p));for(const item of EQUIPMENT_UPGRADES){const owned=p.equipmentUpgrades.includes(item.id),blocked=p.equipmentUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('equipment',item.id),()=>buyShopUpgrade('equipment',item.id),owned||blocked||!stockRemaining('equipment',item.id)||p.credits<item.price));}heading('Other');up.append(actionButton((p.brakePads?'Owned · ':'Buy ')+'Brake Pads · '+money(30)+' · Stock '+stockRemaining('brakes','brake-pads'),()=>buyShopUpgrade('brakes','brake-pads'),p.brakePads||!stockRemaining('brakes','brake-pads')||p.credits<30));}if(up.children.length)up.classList.remove('hidden');}
+function renderAction(){const p=players[current],type=kind(p),box=$('missionBox'),up=$('upgradeChoices');box.replaceChildren();up.replaceChildren();box.classList.add('hidden');up.classList.add('hidden');if(!rolled){if(p.brakePads){up.append(actionButton('Use Brake Pads · hold position',useBrakePads));up.classList.remove('hidden');}return;}if(pendingAssignment||pendingTax)return;if(type==='place'&&(caseTypesAt(p).length||caseSpinNumber!==null||blueSpinNumber!==null)){box.classList.remove('hidden');const description=document.createElement('p');description.textContent='Choose a case at '+tileName(p)+'. Blue cases are easier. Solve 3 red cases, then return to Finish to win.';box.append(description);if(blueSpinNumber!==null||(!attempted&&caseTypesAt(p).includes('blue')))box.append(createBlueCaseWheel());if(caseSpinNumber!==null||(!attempted&&caseTypesAt(p).includes('red')))box.append(createRedCaseWheel());for(const color of caseTypesAt(p)){const label=color==='blue'?'Spin blue case · 44.4% win · '+money(3)+' / '+money(5):(openRedCases.has(keyFor(p))?'Investigate open red case · below ':'Spin red case · below ')+weaponRating(p)+' · '+money(5)+' / '+money(8);box.append(actionButton(attempted?'Attempt used':label,()=>handleIncident(color),attempted));}}if(type==='taxi'&&!travelUsed)for(const key of ['O28','O12','I14','I6']){const dest={zone:key[0],position:Number(key.slice(1))};up.append(actionButton(tileName(dest)+' · '+(dest.zone==='I'?'inner':'outer'),()=>taxiRide(key)));}if(type==='shop'&&!shopDone){const heading=label=>{const h=document.createElement('strong');h.className='shop-group-label';h.textContent=label;up.append(h);};heading('Transport upgrades · '+p.transportUpgrades.length+'/3');for(const item of TRANSPORT_UPGRADES){const owned=p.transportUpgrades.includes(item.id),blocked=p.transportUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('transport',item.id),()=>buyShopUpgrade('transport',item.id),owned||blocked||!stockRemaining('transport',item.id)||p.credits<item.price));}heading('Equipment · '+p.equipmentUpgrades.length+'/3 · Weapon rating '+weaponRating(p));for(const item of EQUIPMENT_UPGRADES){const owned=p.equipmentUpgrades.includes(item.id),blocked=p.equipmentUpgrades.length>=3&&!owned;up.append(actionButton((owned?'Owned · ':'Buy ')+item.name+' · '+money(item.price)+' · Stock '+stockRemaining('equipment',item.id),()=>buyShopUpgrade('equipment',item.id),owned||blocked||!stockRemaining('equipment',item.id)||p.credits<item.price));}heading('Other');up.append(actionButton((p.brakePads?'Owned · ':'Buy ')+'Brake Pads · '+money(30)+' · Stock '+stockRemaining('brakes','brake-pads'),()=>buyShopUpgrade('brakes','brake-pads'),p.brakePads||!stockRemaining('brakes','brake-pads')||p.credits<30));}if(up.children.length)up.classList.remove('hidden');}
 function finishGame(p,reason='Three red cases solved and safely returned to Finish.'){$('newGame').classList.add('hidden');closeSquareDialog();gameOver=true;shiftActive=false;cancelComputer();$('game').classList.add('hidden');$('winner').classList.remove('hidden');$('winnerTitle').textContent=p.name+' wins '+city+' City Rescue!';$('winnerText').textContent=reason;renderGameAnalysis();}
 for(const name of Object.keys(CITIES)){const option=document.createElement('option');option.value=option.textContent=name;$('cityChoice').append(option);}
 $('cityChoice').addEventListener('change',previewCity);$('playerCount').addEventListener('change',buildNameFields);$('startGame').addEventListener('click',startGame);$('rollButton').addEventListener('click',rollMove);$('endTurn').addEventListener('click',finishOptionalAction);$('newGame').addEventListener('click',()=>{if(confirm('End this shift and choose a city?'))showSetup()});$('playAgain').addEventListener('click',showSetup);buildNameFields();previewCity();
@@ -248,20 +248,26 @@ function renderSquareDialog(){
 }
 $('squareDialog').addEventListener('cancel',event=>{event.preventDefault();if(isComputerTurn()||pendingSpin||pendingSpinUpgrade||spinning||pendingAssignment||pendingTax)return;if(!spinResult)stayOnTrack();});
 
+function blueOutcomeLabel(n){
+ const {outcome,value}=blueCaseOutcome(n);
+ return outcome==='win'?'Win '+money(value):outcome==='fine'?'Fine '+money(-value):outcome==='assignment'?'Assignment':'Unsolved';
+}
 function createBlueCaseWheel(){
  const frame=document.createElement('div');frame.className='spin-wheel-frame';
  const wheel=document.createElement('div');wheel.className='spin-wheel';
  // The blue case wheel is shown in the mission panel, so give it the same full frame as the normal wheel.
  Object.assign(wheel.style,{width:'100%',height:'100%',margin:'0',display:'block'});
- wheel.setAttribute('role','img');wheel.setAttribute('aria-label',blueSpinNumber===null?'Blue case spinner: four wins, three losses, an assignment and a fine':'Blue case spinner landed on '+blueSpinNumber);
+ wheel.setAttribute('role','img');wheel.setAttribute('aria-label',blueSpinNumber===null?'Blue case spinner: four wins, three losses, an assignment and a fine':'Blue case spinner landed on '+blueOutcomeLabel(blueSpinNumber));
  wheel.style.background='conic-gradient(from -20deg,'+BLUE_WHEEL.map((n,i)=>blueCaseOutcome(n).color+' '+(i*40)+'deg '+((i+1)*40)+'deg').join(',')+')';
  BLUE_WHEEL.forEach((n,i)=>{
   const label=document.createElement('span');label.className='spin-sector-label';
   const angle=i*40*Math.PI/180;label.style.left=(50+34*Math.sin(angle))+'%';label.style.top=(50-34*Math.cos(angle))+'%';
-  const number=document.createElement('strong');number.textContent=String(n);
-  const detail=document.createElement('small');const outcome=blueCaseOutcome(n);detail.textContent=outcome.outcome==='win'?'+'+money(3):outcome.outcome==='fine'?'−'+money(2):outcome.outcome==='assignment'?'Card':'Lose';
-  if(n===blueSpinNumber){number.style.background='#fff';number.style.color='#17334b';number.style.borderRadius='50%';}
-  label.append(number,detail);wheel.append(label);
+  const {outcome,value}=blueCaseOutcome(n);
+  const action=document.createElement('small');action.textContent=outcome==='win'?'WIN':outcome==='fine'?'FINE':outcome==='assignment'?'COLLECT':'';
+  const detail=document.createElement('strong');detail.textContent=outcome==='win'?money(value):outcome==='fine'?'−'+money(-value):outcome==='assignment'?'Assignment':'Lose';
+  if(outcome==='assignment')detail.style.fontSize='11px';
+  if(n===blueSpinNumber){detail.style.background='#fff';detail.style.color='#17334b';detail.style.borderRadius='4px';}
+  if(action.textContent)label.append(action);label.append(detail);wheel.append(label);
  });
  if(blueSpinNumber!==null)wheel.style.transform='rotate('+(-40*BLUE_WHEEL.indexOf(blueSpinNumber))+'deg)';
  frame.append(wheel);return frame;
